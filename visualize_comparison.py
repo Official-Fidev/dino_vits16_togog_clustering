@@ -14,7 +14,8 @@ def create_cluster_comparison(
     raw_images_dir: str,
     output_dir: str,
     n_samples: int = 5,
-    max_display_clusters: int = 20 # Batasi jumlah baris agar tidak crash
+    max_display_clusters: int = 20, # Batasi jumlah baris agar tidak crash
+    blocks: int = 1 # Jumlah blok klaster berdampingan (>1 agar grid melebar, cocok untuk slide)
 ):
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
     
@@ -53,21 +54,22 @@ def create_cluster_comparison(
     
     logging.info(f"Creating comparison grid for {n_display} clusters...")
     
-    # Create grid plot
-    fig, axes = plt.subplots(n_display, n_samples, figsize=(n_samples * 3, n_display * 3))
-    fig.suptitle(f'Cluster Comparison - Top {n_display} Clusters\n(Rows: Clusters, Columns: Samples)', fontsize=16)
+    # Create grid plot: klaster disusun ke bawah, lalu lanjut ke blok di kanannya
+    rows = -(-n_display // blocks)
+    fig, axes = plt.subplots(rows, n_samples * blocks, figsize=(n_samples * blocks * 2, rows * 2), squeeze=False)
+    for ax in axes.flat:
+        ax.axis('off')
+    fig.suptitle(f'Cluster Comparison - Top {n_display} Clusters\n(Rows: Clusters, Columns: Samples)', fontsize=22)
     
-    for row, cluster_id in enumerate(display_clusters):
+    for idx, cluster_id in enumerate(display_clusters):
+        row, block = idx % rows, idx // rows
         # Get samples for this cluster
         cluster_df = df[df['cluster'] == cluster_id]
         samples = cluster_df.sample(min(n_samples, len(cluster_df)), random_state=42)
         
         for col in range(n_samples):
-            # Handle single row case
-            if n_display > 1:
-                ax = axes[row, col]
-            else:
-                ax = axes[col]
+            ax = axes[row, block * n_samples + col]
+            ax.axis('on')
             
             if col < len(samples):
                 pt_filename = samples.iloc[col]['filename']
@@ -87,7 +89,7 @@ def create_cluster_comparison(
                         if col == 0:
                             count = cluster_counts[cluster_id]
                             label = f"C {cluster_id}\n(n={count})" if cluster_id != -1 else f"OUTLIERS\n(n={count})"
-                            ax.set_ylabel(label, fontsize=10, fontweight='bold')
+                            ax.set_ylabel(label, fontsize=14, fontweight='bold')
                     except Exception as e:
                         ax.text(0.5, 0.5, "Err", ha='center', va='center')
                 else:
@@ -96,9 +98,9 @@ def create_cluster_comparison(
             ax.set_xticks([])
             ax.set_yticks([])
             
-    plt.tight_layout(rect=[0, 0.03, 1, 0.95])
+    plt.tight_layout(rect=[0, 0, 1, 1 - 0.8 / (rows * 2)])  # sisakan ~0,8 inci untuk judul
     comparison_path = output_path / "cluster_comparison_grid.png"
-    plt.savefig(comparison_path, dpi=120, bbox_inches='tight')
+    plt.savefig(comparison_path, dpi=300, bbox_inches='tight')
     plt.close()
     
     logging.info(f"Comparison grid saved to {comparison_path}")
@@ -113,6 +115,8 @@ if __name__ == "__main__":
     parser.add_argument('--samples', type=int, default=5)
     parser.add_argument('--max-clusters', type=int, default=25, help='Max rows in the grid')
     
+    parser.add_argument('--blocks', type=int, default=1, help='Blok klaster berdampingan (3 cocok untuk slide 16:9)')
+    
     args = parser.parse_args()
     
     create_cluster_comparison(
@@ -121,5 +125,6 @@ if __name__ == "__main__":
         raw_images_dir=args.raw_images,
         output_dir=args.output_dir,
         n_samples=args.samples,
-        max_display_clusters=args.max_clusters
+        max_display_clusters=args.max_clusters,
+        blocks=args.blocks
     )

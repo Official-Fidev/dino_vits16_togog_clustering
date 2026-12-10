@@ -48,7 +48,7 @@ def visualize_clusters(
     
     # 1. Plot scatter plot
     logging.info("Generating scatter plot...")
-    plt.figure(figsize=(12, 10))
+    plt.figure(figsize=(16, 12))
     
     # Separate outliers and regular clusters for better visualization
     outliers = df[df['cluster'] == -1]
@@ -56,15 +56,21 @@ def visualize_clusters(
     
     # Plot regular clusters
     n_unique_clusters = len(regular['cluster'].unique())
-    sns.scatterplot(data=regular, x='x', y='y', hue='cluster', palette='tab10', legend='full', alpha=0.8, s=60)
+    sns.scatterplot(data=regular, x='x', y='y', hue='cluster', palette='tab20', legend='full', alpha=0.85, s=90, edgecolor='black', linewidth=0.4)
     
     # Plot outliers in grey
     if not outliers.empty:
         plt.scatter(outliers['x'], outliers['y'], c='lightgrey', alpha=0.3, s=20, label='Outliers', zorder=0)
     
-    plt.title(f"HDBSCAN Cluster Visualization - {n_unique_clusters} Clusters Found")
+    # Nomor klaster di centroid agar terbaca tanpa melihat legenda
+    for cid, g in regular.groupby('cluster'):
+        plt.text(g['x'].median(), g['y'].median(), str(cid), fontsize=18, fontweight='bold',
+                 ha='center', va='center', zorder=5,
+                 bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='black', alpha=0.85))
+    plt.title(f"HDBSCAN Cluster Visualization - {n_unique_clusters} Clusters Found", fontsize=22)
+    plt.tick_params(labelsize=14)
     plt.grid(True, linestyle='--', alpha=0.7)
-    plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+    plt.legend(bbox_to_anchor=(1.02, 1), loc='upper left', fontsize=14, markerscale=1.5)
     
     plot_path = output_path / "cluster_scatter_plot.png"
     plt.savefig(plot_path, dpi=300, bbox_inches='tight')

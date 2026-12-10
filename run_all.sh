@@ -83,7 +83,7 @@ python3 visualize_comparison.py \
   --metadata outputs/features/resized_256x256/metadata.json \
   --raw-images data/raw/resized_datasets/resized_256x256 \
   --output-dir outputs/plots/resized_256x256 \
-  --samples 6
+  --samples 6 --blocks 3
 
 # 9. Save to History
     echo "[9/9] Saving outputs to history folder..."
