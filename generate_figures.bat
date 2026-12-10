@@ -3,10 +3,9 @@ setlocal
 
 cd /d "%~dp0"
 
-REM Folder hasil lama. Keduanya ada di .gitignore (outputs_lama_*), jadi
-REM harus disalin manual ke folder proyek ini bila mengerjakan di Windows.
-set "S16=outputs_lama_vitb16_20261127_210308"
-set "B16=outputs_lama_vitb16_20261123_120108"
+REM Data sumber angka skripsi (salinan minimal, ikut di git).
+set "S16=outputs_skripsi\vits16"
+set "B16=outputs_skripsi\vitb16"
 set "OUT=figures"
 
 echo ==========================================================
@@ -30,12 +29,12 @@ REM ---------- 2. Cek data sumber ----------
 echo [2/3] Memeriksa data sumber...
 if not exist "%S16%\PERBANDINGAN_SESSION.md" (
     echo Error: folder %S16% tidak ditemukan.
-    echo Salin folder hasil ViT-S/16 itu ke: %CD%
+    echo Jalankan git pull agar folder outputs_skripsi ikut terunduh.
     exit /b 1
 )
 if not exist "%B16%\PERBANDINGAN_SESSION.md" (
     echo Error: folder %B16% tidak ditemukan.
-    echo Salin folder hasil ViT-B/16 itu ke: %CD%
+    echo Jalankan git pull agar folder outputs_skripsi ikut terunduh.
     exit /b 1
 )
 

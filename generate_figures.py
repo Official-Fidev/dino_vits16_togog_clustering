@@ -18,9 +18,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
-S16 = "outputs_lama_vitb16_20261127_210308"  # hasil ViT-S/16 (nama folder memang menyesatkan)
-B16 = "outputs_lama_vitb16_20261123_120108"  # hasil ViT-B/16
-SUB = "clusters/resized_256x256"
+S16 = "outputs_skripsi/vits16"  # salinan minimal hasil ViT-S/16 (sumber angka skripsi)
+B16 = "outputs_skripsi/vitb16"  # salinan minimal hasil ViT-B/16 (hanya tabel iterasi)
 
 # Tabel 4.35. Tidak ada skrip evaluasi di repo, jadi nilainya disalin dari skripsi.
 # shortcut: konstanta, ganti dengan hitungan sklearn bila label acuan sudah dibakukan.
@@ -85,9 +84,9 @@ def jenis(nama):
 
 def baca_klaster(folder):
     d = Path(folder)
-    with open(d / SUB / "cluster_assignments_hdbscan.csv") as f:
+    with open(d / "cluster_assignments_hdbscan.csv") as f:
         lab = [int(r["cluster"]) for r in csv.DictReader(f)]
-    fn = json.load(open(d / "features/resized_256x256/metadata.json"))["filenames"]
+    fn = json.load(open(d / "metadata.json"))["filenames"]
     assert len(lab) == len(fn)
     return lab, [jenis(x) for x in fn]
 
